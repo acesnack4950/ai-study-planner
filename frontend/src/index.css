@@ -1,5 +1,5 @@
 :root {
-  --text: #6b6375;
+  --text: #4a4354;
   --text-h: #08060d;
   --bg: #fff;
   --border: #e5e4e7;
@@ -32,7 +32,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
+    --text: #c5cad3;
     --text-h: #f3f4f6;
     --bg: #16171d;
     --border: #2e303a;
@@ -74,12 +74,13 @@ h2 {
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
+  font-size: 34px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  margin: 0;
   @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+    font-size: 28px;
   }
 }
 h2 {

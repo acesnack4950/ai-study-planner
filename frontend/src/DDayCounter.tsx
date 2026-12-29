@@ -111,59 +111,70 @@ function DDayCounter() {
 
   return (
     <section className="dday" aria-label="시험 D-Day">
-      {nearest && <NearestExam exam={nearest} today={today} />}
-      {!nearest && past.length > 0 && (
-        <p>다가오는 시험이 없습니다. 다음 시험을 추가해 보세요.</p>
-      )}
-
-      <ExamForm
-        title={exams.length > 0 ? '새 시험' : '어떤 시험을 준비하나요?'}
-        submitLabel="시험 추가"
-        onSubmit={addExam}
-      />
-
       {exams.length > 0 && (
-        <ul className="dday-list" aria-label="시험 목록">
-          {[...upcoming, ...past].map((exam) => (
-            <li key={exam.id}>
-              {exam.id === editingId ? (
-                <ExamForm
-                  title="시험 수정"
-                  submitLabel="저장"
-                  defaultName={exam.name}
-                  defaultDate={exam.date}
-                  onSubmit={(name, date) => editExam(exam.id, name, date)}
-                  onCancel={() => setEditingId(null)}
-                />
-              ) : (
-                <div className={exam.date < today ? 'dday-row past' : 'dday-row'}>
-                  <strong>{formatDDay(getDaysLeft(exam.date, today))}</strong>
-                  <div className="dday-info">
-                    <span>{exam.name}</span>
-                    <time dateTime={exam.date}>{formatDate(exam.date)}</time>
-                  </div>
-                  <div className="dday-row-actions">
-                    <button
-                      type="button"
-                      aria-label={`${exam.name} 수정`}
-                      onClick={() => setEditingId(exam.id)}
-                    >
-                      수정
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`${exam.name} 삭제`}
-                      onClick={() => deleteExam(exam)}
-                    >
-                      삭제
-                    </button>
-                  </div>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="dday-main">
+          {nearest ? (
+            <NearestExam exam={nearest} today={today} />
+          ) : (
+            <p>다가오는 시험이 없습니다. 다음 시험을 추가해 보세요.</p>
+          )}
+        </div>
       )}
+
+      <div className="dday-side">
+        {exams.length > 0 && (
+          <>
+            <h2>시험 목록</h2>
+            <ul className="dday-list" aria-label="시험 목록">
+              {[...upcoming, ...past].map((exam) => (
+                <li key={exam.id}>
+                  {exam.id === editingId ? (
+                    <ExamForm
+                      title="시험 수정"
+                      submitLabel="저장"
+                      defaultName={exam.name}
+                      defaultDate={exam.date}
+                      onSubmit={(name, date) => editExam(exam.id, name, date)}
+                      onCancel={() => setEditingId(null)}
+                    />
+                  ) : (
+                    <div className={exam.date < today ? 'dday-row past' : 'dday-row'}>
+                      <strong>{formatDDay(getDaysLeft(exam.date, today))}</strong>
+                      <div className="dday-info">
+                        <span>{exam.name}</span>
+                        <time dateTime={exam.date}>{formatDate(exam.date)}</time>
+                      </div>
+                      <div className="dday-row-actions">
+                        <button
+                          type="button"
+                          aria-label={`${exam.name} 수정`}
+                          onClick={() => setEditingId(exam.id)}
+                        >
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          className="dday-delete"
+                          aria-label={`${exam.name} 삭제`}
+                          onClick={() => deleteExam(exam)}
+                        >
+                          삭제
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <ExamForm
+          title={exams.length > 0 ? '새 시험' : '어떤 시험을 준비하나요?'}
+          submitLabel="시험 추가"
+          onSubmit={addExam}
+        />
+      </div>
     </section>
   )
 }
