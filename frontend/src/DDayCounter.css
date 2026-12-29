@@ -1,12 +1,13 @@
 /* 한 장씩 뜯는 일력 모양. 색은 index.css의 변수를 바탕으로 합니다. */
-.dday,
-.dday-form {
+.dday {
   --dday-fill: #7e22ce;
   --dday-on-fill: #fff;
 
-  width: min(340px, 100%);
+  width: min(480px, 100%);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 32px;
   box-sizing: border-box;
 
   @media (prefers-color-scheme: dark) {
@@ -45,13 +46,8 @@
   }
 }
 
-.dday {
-  align-items: center;
-  gap: 24px;
-}
-
 .dday-sheet {
-  width: 100%;
+  width: min(340px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -136,7 +132,11 @@
 }
 
 .dday-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   gap: 18px;
+  box-sizing: border-box;
   padding: 28px 24px 24px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -183,6 +183,78 @@
     &:hover {
       background: color-mix(in srgb, var(--dday-fill) 88%, var(--text-h));
     }
+  }
+}
+
+.dday-error {
+  --dday-error: #b91c1c;
+
+  color: var(--dday-error);
+  font-size: 16px;
+
+  @media (prefers-color-scheme: dark) {
+    --dday-error: #fca5a5;
+  }
+}
+
+.dday-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  .dday-form {
+    margin: 16px 0;
+  }
+}
+
+.dday-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 0;
+
+  strong {
+    min-width: 72px;
+    color: var(--dday-fill);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.past strong {
+    color: var(--text);
+  }
+}
+
+.dday-info {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  span {
+    color: var(--text-h);
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  time {
+    font-size: 15px;
+  }
+}
+
+.dday-row-actions {
+  display: flex;
+  margin-left: auto;
+
+  button {
+    padding: 0 12px;
   }
 }
 
