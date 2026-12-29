@@ -1,0 +1,207 @@
+/* 한 장씩 뜯는 일력 모양. 색은 index.css의 변수를 바탕으로 합니다. */
+.dday,
+.dday-form {
+  --dday-fill: #7e22ce;
+  --dday-on-fill: #fff;
+
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  @media (prefers-color-scheme: dark) {
+    --dday-fill: #c084fc;
+    --dday-on-fill: #16171d;
+  }
+
+  h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  button {
+    font: inherit;
+    font-size: 16px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--text-h);
+    background: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--accent-bg);
+    }
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--dday-fill);
+    outline-offset: 2px;
+  }
+}
+
+.dday {
+  align-items: center;
+  gap: 24px;
+}
+
+.dday-sheet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  /* 아래에 남아 있는 달력 낱장 */
+  box-shadow:
+    0 5px 0 -1px var(--bg),
+    0 6px 0 -1px var(--border),
+    0 10px 0 -2px var(--bg),
+    0 11px 0 -2px var(--border),
+    0 24px 28px -12px rgba(30, 10, 50, 0.22);
+  transform-origin: top;
+  animation: dday-turn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+  h2 {
+    padding: 0 24px;
+  }
+}
+
+.dday-date {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 16px 12px;
+  border-radius: 11px 11px 0 0;
+  color: var(--dday-on-fill);
+  background: var(--dday-fill);
+  font-size: 16px;
+
+  /* 달력을 묶는 구멍 두 개 */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  &::before {
+    left: 28%;
+  }
+  &::after {
+    right: 28%;
+  }
+}
+
+.dday-count {
+  margin: 28px 0 20px;
+  color: var(--dday-fill);
+  font-size: 92px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+
+  &.long {
+    font-size: 72px;
+  }
+}
+
+/* 일주일 이내(D-7 ~ D-DAY): 낱장 전체를 색으로 채우고 숫자를 점멸합니다. */
+.dday-sheet.soon {
+  border-color: var(--dday-fill);
+  background: var(--dday-fill);
+
+  .dday-date {
+    border-bottom: 2px dashed var(--dday-on-fill);
+  }
+  .dday-count,
+  h2 {
+    color: var(--dday-on-fill);
+  }
+  .dday-count {
+    animation: dday-blink 1.2s ease-in-out infinite;
+  }
+}
+
+.dday-form {
+  gap: 18px;
+  padding: 28px 24px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-h);
+    font-size: 16px;
+  }
+
+  input {
+    font: inherit;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid var(--text);
+    border-radius: 8px;
+    color: var(--text-h);
+    background: var(--bg);
+    caret-color: var(--dday-fill);
+  }
+
+  input::placeholder {
+    color: var(--text);
+    opacity: 1;
+  }
+}
+
+.dday-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+
+  .dday-primary {
+    flex: 1;
+    color: var(--dday-on-fill);
+    background: var(--dday-fill);
+    font-weight: 600;
+
+    &:hover {
+      background: color-mix(in srgb, var(--dday-fill) 88%, var(--text-h));
+    }
+  }
+}
+
+@keyframes dday-turn {
+  from {
+    transform: perspective(900px) rotateX(-70deg);
+  }
+}
+
+@keyframes dday-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* 기기에서 '애니메이션 줄이기'를 켠 사용자에게는 움직임과 점멸을 끕니다. */
+@media (prefers-reduced-motion: reduce) {
+  .dday-sheet,
+  .dday-sheet.soon .dday-count {
+    animation: none;
+  }
+}
