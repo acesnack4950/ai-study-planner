@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import DDayCounter from './DDayCounter.tsx'
 
 function App() {
   const [message, setMessage] = useState('불러오는 중...')
@@ -25,6 +26,7 @@ function App() {
     <main id="center">
       <h1>📚 AI 스터디 플래너</h1>
       <p>{message}</p>
+      <DDayCounter />
     </main>
   )
 }
