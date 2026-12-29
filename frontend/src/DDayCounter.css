@@ -1,17 +1,26 @@
 /* 한 장씩 뜯는 일력 모양. 색은 index.css의 변수를 바탕으로 합니다. */
-.dday,
-.dday-form {
+.dday {
   --dday-fill: #7e22ce;
   --dday-on-fill: #fff;
+  --dday-danger: #b91c1c;
 
-  width: min(340px, 100%);
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  /* 900px 미만: 1단 (카드 → 시험 목록 → 새 시험) */
+  width: min(600px, 100%);
+  display: grid;
+  gap: 32px;
+  margin-top: 16px;
 
   @media (prefers-color-scheme: dark) {
     --dday-fill: #c084fc;
     --dday-on-fill: #16171d;
+    --dday-danger: #fca5a5;
+  }
+
+  /* 900px 이상: 2단 (왼쪽 카드 | 오른쪽 목록과 새 시험) */
+  @media (min-width: 900px) {
+    width: min(1100px, 100%);
+    grid-template-columns: minmax(300px, 5fr) 8fr;
+    align-items: start;
   }
 
   h2 {
@@ -26,15 +35,24 @@
     font-size: 16px;
     min-height: 44px;
     padding: 0 16px;
-    border: 1px solid transparent;
+    border: 1px solid color-mix(in srgb, var(--text) 60%, var(--bg));
     border-radius: 8px;
     color: var(--text-h);
-    background: none;
+    background: var(--bg);
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
 
     &:hover {
+      border-color: var(--dday-fill);
+      color: var(--dday-fill);
       background: var(--accent-bg);
+    }
+    &:active {
+      transform: translateY(1px);
     }
   }
 
@@ -45,18 +63,43 @@
   }
 }
 
-.dday {
-  align-items: center;
-  gap: 24px;
+/* 안쪽 요소가 화면이 아니라 이 칸의 폭에 맞춰 바뀌도록 합니다. */
+.dday-main,
+.dday-side {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.dday-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+
+  /* 등록된 시험이 없으면 입력 폼만 가운데에 둡니다. */
+  &:only-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(680px, 100%);
+  }
+}
+
+@media (min-width: 900px) {
+  /* 목록이 길어 스크롤해도 큰 카드는 계속 보입니다. */
+  .dday-main {
+    position: sticky;
+    top: 24px;
+  }
 }
 
 .dday-sheet {
-  width: 100%;
+  width: min(420px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  padding-bottom: 28px;
+  margin: 0 auto 12px;
+  padding-bottom: 36px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
@@ -79,11 +122,11 @@
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  padding: 26px 16px 12px;
+  padding: 28px 16px 14px;
   border-radius: 11px 11px 0 0;
   color: var(--dday-on-fill);
   background: var(--dday-fill);
-  font-size: 16px;
+  font-size: 17px;
 
   /* 달력을 묶는 구멍 두 개 */
   &::before,
@@ -105,16 +148,16 @@
 }
 
 .dday-count {
-  margin: 28px 0 20px;
+  margin: 40px 0 28px;
   color: var(--dday-fill);
-  font-size: 92px;
+  font-size: clamp(72px, 30cqi, 120px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 
   &.long {
-    font-size: 72px;
+    font-size: clamp(56px, 22cqi, 92px);
   }
 }
 
@@ -135,14 +178,82 @@
   }
 }
 
-.dday-form {
-  gap: 18px;
-  padding: 28px 24px 24px;
+.dday-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.dday-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  text-align: left;
+
+  strong {
+    min-width: 92px;
+    color: var(--dday-fill);
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.past strong {
+    color: var(--text);
+  }
+}
+
+.dday-info {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    color: var(--text-h);
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  time {
+    font-size: 15px;
+  }
+}
+
+.dday-row-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+
+  button {
+    padding: 0 14px;
+  }
+
+  .dday-delete:hover {
+    border-color: var(--dday-danger);
+    color: var(--dday-danger);
+    background: color-mix(in srgb, var(--dday-danger) 10%, var(--bg));
+  }
+}
+
+.dday-form {
+  display: grid;
+  gap: 14px 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 
   label {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -152,6 +263,7 @@
 
   input {
     font: inherit;
+    font-size: 16px;
     width: 100%;
     min-height: 44px;
     box-sizing: border-box;
@@ -172,16 +284,51 @@
 .dday-actions {
   display: flex;
   gap: 8px;
-  margin-top: 4px;
 
   .dday-primary {
     flex: 1;
+    border-color: var(--dday-fill);
     color: var(--dday-on-fill);
     background: var(--dday-fill);
     font-weight: 600;
 
     &:hover {
-      background: color-mix(in srgb, var(--dday-fill) 88%, var(--text-h));
+      color: var(--dday-on-fill);
+      background: color-mix(in srgb, var(--dday-fill) 85%, var(--text-h));
+    }
+  }
+}
+
+.dday-error {
+  color: var(--dday-danger);
+  font-size: 16px;
+}
+
+/* 칸이 충분히 넓으면 이름, 날짜, 추가 버튼을 한 줄에 놓습니다. */
+@container (min-width: 460px) {
+  .dday-form {
+    grid-template-columns: 1fr 160px auto;
+    align-items: end;
+
+    h2,
+    .dday-error {
+      grid-column: 1 / -1;
+    }
+    .dday-error {
+      order: 1;
+    }
+  }
+
+  /* 수정 폼은 버튼이 두 개라서 다음 줄 오른쪽에 둡니다. */
+  .dday-list .dday-form {
+    grid-template-columns: 1fr 160px;
+
+    .dday-error {
+      order: 0;
+    }
+    .dday-actions {
+      grid-column: 1 / -1;
+      justify-self: end;
     }
   }
 }
