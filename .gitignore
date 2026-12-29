@@ -1,0 +1,21 @@
+# 비밀 정보
+.env
+*.pem
+
+# Java / Gradle
+backend/build/
+backend/.gradle/
+*.class
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Claude Code 개인 설정
+.claude/settings.local.json
